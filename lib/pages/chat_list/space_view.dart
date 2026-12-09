@@ -115,7 +115,7 @@ class _SpaceViewState extends State<SpaceView> {
 
     try {
       final hierarchy = await room.client.getSpaceHierarchy(
-        widget.spaceId,
+        RoomId(widget.spaceId),
         suggestedOnly: false,
         maxDepth: 1,
         from: _nextBatch,
