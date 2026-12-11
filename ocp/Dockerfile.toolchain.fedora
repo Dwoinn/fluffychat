@@ -1,0 +1,27 @@
+# Toolchain image for Fedora 44 hosts, built once per Flutter version:
+# development packages, Rust, the Flutter SDK and the project's Dart packages.
+# Same contents as Dockerfile.toolchain (Ubuntu), with the dnf equivalents, so
+# the bundle links against the sonames Fedora 44 ships.
+FROM fedora:44
+RUN dnf install -y --setopt=install_weak_deps=False \
+      ca-certificates curl git unzip xz zip jq tar which findutils \
+      clang lld cmake ninja-build pkgconf-pkg-config gcc-c++ make \
+      gtk3-devel libblkid-devel xz-devel jsoncpp-devel libsecret-devel \
+      openssl-devel webkit2gtk4.1-devel rhash libX11-devel libXi-devel \
+    && dnf clean all
+
+ENV HOME=/root
+RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+ENV PATH="/root/.cargo/bin:/opt/flutter/bin:${PATH}"
+
+WORKDIR /app
+COPY .fvmrc /app/
+RUN git clone --depth 1 --branch "$(jq -r .flutter .fvmrc)" \
+      https://github.com/flutter/flutter.git /opt/flutter \
+    && git config --global --add safe.directory '*' \
+    && flutter config --no-analytics --enable-linux-desktop \
+    && flutter precache --linux
+
+# Warm the Dart package cache; the build itself runs a quick `pub get` again.
+COPY pubspec.yaml pubspec.lock /app/
+RUN flutter pub get || true
