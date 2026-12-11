@@ -14,6 +14,7 @@ import 'package:fluffychat/utils/matrix_sdk_extensions/matrix_file_extension.dar
 import 'package:fluffychat/utils/notification_background_handler.dart';
 import 'package:fluffychat/utils/platform_infos.dart';
 import 'package:fluffychat/utils/push_helper.dart';
+import 'package:fluffychat/utils/tray_helper.dart';
 import 'package:fluffychat/utils/uia_request_manager.dart';
 import 'package:fluffychat/widgets/adaptive_dialogs/show_ok_cancel_alert_dialog.dart';
 import 'package:fluffychat/widgets/fluffy_chat_app.dart';
@@ -220,6 +221,7 @@ class MatrixState extends State<Matrix> {
       );
       return;
     }
+    TrayHelper.instance.setClients(widget.clients);
     onRoomKeyRequestSub[name] ??= c.onRoomKeyRequest.stream.listen((
       RoomKeyRequest request,
     ) async {
@@ -360,18 +362,27 @@ class MatrixState extends State<Matrix> {
           iOS: const DarwinInitializationSettings(),
           android: const AndroidInitializationSettings('notifications_icon'),
         ),
-        onDidReceiveNotificationResponse: (response) => notificationTap(
-          response,
-          clients: widget.clients,
-          router: FluffyChatApp.router,
-          l10n: null,
-        ),
+        onDidReceiveNotificationResponse: (response) {
+          // The window may be hidden in the tray: bring it back first.
+          if (response.notificationResponseType ==
+              NotificationResponseType.selectedNotification) {
+            TrayHelper.instance.showWindow();
+          }
+          notificationTap(
+            response,
+            clients: widget.clients,
+            router: FluffyChatApp.router,
+            l10n: null,
+          );
+        },
       );
     }
 
     for (final c in widget.clients) {
       _registerSubs(c.clientName);
     }
+
+    await TrayHelper.instance.init(widget.clients);
   }
 
   void didChangeAppLifecycleState(AppLifecycleState state) {
