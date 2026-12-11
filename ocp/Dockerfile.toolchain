@@ -1,0 +1,26 @@
+# Toolchain image for Ubuntu 26.04 hosts, built once per Flutter version:
+# development packages, Rust, the Flutter SDK and the project's Dart packages.
+FROM ubuntu:26.04
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      ca-certificates curl git unzip xz-utils zip jq tar \
+      clang lld cmake cmake-data ninja-build pkg-config build-essential \
+      libgtk-3-dev libblkid-dev liblzma-dev libjsoncpp-dev libsecret-1-dev \
+      libssl-dev libwebkit2gtk-4.1-dev librhash1 libx11-dev libxi-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+ENV HOME=/root
+RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+ENV PATH="/root/.cargo/bin:/opt/flutter/bin:${PATH}"
+
+WORKDIR /app
+COPY .fvmrc /app/
+RUN git clone --depth 1 --branch "$(jq -r .flutter .fvmrc)" \
+      https://github.com/flutter/flutter.git /opt/flutter \
+    && git config --global --add safe.directory '*' \
+    && flutter config --no-analytics --enable-linux-desktop \
+    && flutter precache --linux
+
+# Warm the Dart package cache; the build itself runs a quick `pub get` again.
+COPY pubspec.yaml pubspec.lock /app/
+RUN flutter pub get || true
