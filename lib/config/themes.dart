@@ -56,6 +56,19 @@ abstract class FluffyThemes {
         : colorScheme.surfaceContainer;
     return ThemeData(
       visualDensity: VisualDensity.standard,
+      // Same emoji font as the emoji picker; without it the system picks any
+      // font that has the glyph (e.g. an outline-only one on Linux).
+      // Text fonts first (Material's own Linux fallback list, which this
+      // parameter replaces), then the emoji font: Noto Color Emoji also has
+      // digits and a very wide space, so it must never come before them.
+      fontFamilyFallback: const [
+        'Ubuntu',
+        'Cantarell',
+        'Noto Sans',
+        // No DejaVu Sans, Liberation Sans or Arial here: they carry
+        // monochrome glyphs for many emojis and would win over the emoji font.
+        'Noto Color Emoji',
+      ],
       useMaterial3: true,
       brightness: brightness,
       colorScheme: colorScheme,
