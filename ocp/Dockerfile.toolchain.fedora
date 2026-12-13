@@ -8,6 +8,7 @@ RUN dnf install -y --setopt=install_weak_deps=False \
       clang lld cmake ninja-build pkgconf-pkg-config gcc-c++ make \
       gtk3-devel libblkid-devel xz-devel jsoncpp-devel libsecret-devel \
       openssl-devel webkit2gtk4.1-devel rhash libX11-devel libXi-devel \
+      pulseaudio-libs-devel \
     && dnf clean all
 
 ENV HOME=/root

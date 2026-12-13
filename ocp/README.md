@@ -52,5 +52,5 @@ oc -n fluffychat-build start-build fluffychat-toolchain-fedora --from-dir=<stage
 ## Runtime packages on Fedora 44
 
 The bundle needs the runtime side of the build packages:
-`gtk3 webkit2gtk4.1 libsecret openssl-libs libX11 libXi`, plus
+`gtk3 webkit2gtk4.1 libsecret openssl-libs libX11 libXi pulseaudio-libs`, plus
 `mpv-libs` for media playback (media_kit loads libmpv at runtime).
